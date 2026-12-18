@@ -4,7 +4,7 @@
 # ///
 """Convert a wordmark to SVG outlines so it renders identically everywhere.
 
-    uv run wordmark.py FONT.ttf "Groundwork" --width 1053 --x 92 --baseline 366 --fill "#EDE6DA"
+    uv run wordmark.py FONT.ttf "Example" --width 1053 --x 92 --baseline 366 --fill "#EDE6DA"
 
 Prints one <g transform="translate(x baseline) scale(s)"><path .../></g> to stdout,
 ready to paste into the banner. Metrics go to stderr. Paths stay in font units with

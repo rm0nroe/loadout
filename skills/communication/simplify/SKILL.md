@@ -14,7 +14,7 @@ description: >
 
 Turn one confusing technical idea into the same shape that worked: a one-line metaphor, a few everyday roles, the mix-up named in those terms, one rule.
 
-This skill wins over any terse-output mode for the explanation itself. Chat around it can stay terse. For the direct, no-metaphor version, use the sibling skill `break-it-down`.
+This skill wins over any terse-output mode for the explanation itself. Chat around it can stay terse.
 
 ## Invocation (this is the product)
 

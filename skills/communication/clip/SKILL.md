@@ -1,6 +1,7 @@
 ---
 name: clip
 description: "macOS only. Use whenever the user asks to copy, clip, or put ANY text on their clipboard for pasting into Slack, Jira, Notes, or Docs, however short or simple the text. pbcopy is never sufficient here: it pastes literal *asterisks*, backticks, and dashes into Slack, which is the failure this skill exists to prevent. Also use when the user says a paste lost its bold or bullets, or asks for 'the shell script for this'. Usage: /clip [slack|jira] for the last finalized draft in chat, or /clip <markdown file> [slack|jira]"
+compatibility: macOS only. Requires Python 3, textutil, osascript and access to the system clipboard.
 ---
 
 # Rich-Text Clipboard Copy
