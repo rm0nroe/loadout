@@ -1,7 +1,6 @@
 ---
 name: exec-recap
 description: Summarizes what shipped in a version range, date range or commit range as a plain-language TLDR for a non-technical executive who has never seen the project. Use when the user asks for a TLDR, recap, summary or "what changed" for executives, leadership, stakeholders or a non-technical audience, across versions ("1.6 to 1.7"), a time window ("last two days", "since Oct 1") or commits ("since a1b2c3d", "between two hashes").
-compatibility: Git for repository history. Use a provider client or supplied records for releases and pull requests.
 ---
 
 # Exec recap
@@ -10,7 +9,9 @@ Turn a range of work into a recap a busy executive who has never heard of the pr
 
 ## 1. Pin the range
 
-Use the requested repository and branch. Otherwise resolve its actual default branch from the provider or the remote HEAD. Select the remote associated with that repository, including on forks. Fetch tags and the selected branch when access allows. Use the verified tip as `<tip>` below. For a local-only repo, use the confirmed local branch or requested commit. Disclose any limits on freshness. If several branches fit and the choice affects the answer, ask instead of guessing.
+Start with the evidence the user provided. With release notes, an exported change log or a supplied range alone, summarize the covered work directly. Name gaps in coverage and leave unknown release or deployment status open. Skip repository steps when no repository is in scope.
+
+For a repository, use the project's version control and available read tools. The commands here illustrate Git. Use the requested repository and branch. Otherwise resolve its actual default branch from the provider or the remote HEAD. Select the remote associated with that repository, including on forks. Fetch tags and the selected branch when access allows. Use the verified tip as `<tip>` below. For a local-only repo, use the confirmed local branch or requested commit. Disclose any limits on freshness. If several branches fit and the choice affects the answer, ask instead of guessing.
 
 Use the available provider's release and merge records. Commands beginning with `gh` below are optional GitHub examples. Other providers can supply equivalent records through an API, CLI or export. Without them, use reachable tags, changelogs and commit history. Explicitly distinguish committed work from confirmed releases. Never infer deployment from a merge.
 
@@ -18,12 +19,12 @@ Use the available provider's release and merge records. Commands beginning with 
 - **Dates** ("last two days", "this week", "since Oct 1", "Oct 1 to Oct 7"). Calendar days in the user's local time zone, today counted as day one ("last two days" = yesterday and today); an open end runs to now. Releases = those whose `publishedAt` falls in the window (`gh release list -L 50 --json tagName,publishedAt`; `publishedAt` is UTC, so convert to the user's zone before comparing). Commits = `TZ="$zone" git log "$tip" --since="$start" --until="$end"` (git reads the window in the process time zone).
 - **Commits** ("since a1b2c3d", "between a1b2c3d and e4f5a6b"). Confirm each hash exists (`git cat-file -e <sha>^{commit}`) and that the first is an ancestor of the second (`git merge-base --is-ancestor A B`; swap them when given in reverse). "Since A" = `A..<tip>`, A itself excluded; "between A and B" = `A..B`. Releases = tags in that span (`git tag --merged B --no-merged A`); a release tagged on A itself stays out, like A.
 
-A hash that is missing, a window with no commits, or two hashes on unrelated histories: stop and say which, in one line. Done when both lists are written down with dates (your working notes; the recap carries only the dates in its title).
+For a commit range, stop if an endpoint is missing or the histories are unrelated. A date range can include releases even if it contains no commits. If no records cover the requested range, say so.
 
 ## 2. Gather the facts
 
 - Read fresh release notes for the range, for example `gh release view <tag> --json body -q .body`. Use supplied notes when they cover the selected range.
-- Read every commit in range that no release covers: `git log --format='%h %ad %s%n%b' --date=short <range>`, and the merged PR body behind it when there is one (`gh pr list --state merged --search <sha>`). This work becomes themes like any release, and the status line names which themes are finished but not yet released. With nothing pending, the status line says so in a few words.
+- Read every commit in range that no release covers: `git log --format='%h %ad %s%n%b' --date=short <range>`, and the merged PR body behind it when there is one (`gh pr list --state merged --search <sha>`). This work becomes themes like any release, and the status line names which themes are finished but not yet released. Only claim nothing is pending if the evidence covers the full range.
 - Status facts come only from evidence in this session, the artifacts (release notes stating builds are attested count), or the user's own word: where it is installed and verified, build attestation, what is pending. A fact you lack is left out. When the installed release is newer than the range's end, say "the latest release, which includes all of this".
 - Done when each release-note bullet and each uncovered commit in range is accounted for: used in a theme, or dropped as invisible to an executive (checksums, upgrade commands, version bumps, CI, docs-only changes, internal refactors with no visible effect).
 
@@ -51,18 +52,14 @@ Plain-language rules:
 - **Outsider read**: reread as someone who never saw the repo; any word that needs a glossary gets translated.
 - **Length**: the recap fits on one phone screen, about 200 words.
 
-## Reference: a recap that landed
+## Example from fictional release notes
 
-Range: versions 1.6.0 to 1.7.0. This shows the shape and register. Write each recap's wording fresh from its own range's facts.
-
-> **Herdr Electrified, Oct 6 to 7: what changed**
+> **Field Journal, Oct 6 to 7**
 >
-> Herdr Electrified gives a workspace for AI coding assistants (Claude, Codex) a polished, consistent look, and lets people undo it cleanly. In the last two days we shipped four updates focused on reliability and polish.
+> Field Journal lets inspection teams record findings on site. Three updates made offline work easier.
 >
-> 1. **Safer undo.** Undo now shows exactly what it will change and asks before doing anything. People can preview it without changing anything.
-> 2. **Built-in controls that work.** Check, preview and undo now have keyboard shortcuts inside the app, with results shown in a pop-up window.
-> 3. **Upgrades no longer get stuck.** One update blocked people upgrading from the version before it. The next update fixed that, and the release notes now steer people to the latest version.
-> 4. **Fewer confusing messages.** The built-in AI assistant stopped offering software updates it could never install.
-> 5. **Visual fixes.** Small windows no longer show a stray colored band at the top. The list of running assistants always shows a clear name. Restarting no longer opens the same Claude conversation twice.
+> 1. **Fewer lost edits.** Closing the app during an inspection now saves the draft on the device.
+> 2. **Clearer sync status.** Each report shows whether the office has received it.
+> 3. **Faster retries.** Inspectors can resend one failed photo without uploading the whole report again.
 >
-> **Status:** live on both of our machines and verified, and every download is independently verifiable as built from our public code. One cosmetic fix (the plugin was reporting an old version number) is finished and will go out with the next release.
+> **Status.** The team published all three updates. Installation on field devices is unconfirmed.

@@ -33,9 +33,7 @@ python3 -m unittest discover -s tests -v
 
 ## Use without installing
 
-Claude Code, project-scoped (no global install): symlink or copy this skill directory to `<project>/.claude/skills/write`, then run `claude --settings <skill directory>/config/claude-settings.json`.
-
-Codex: point it at `SKILL.md` in the prompt, or copy the directory to `~/.codex/skills/write` and invoke `$write`. Codex attribution is account/workspace policy with no verified local switch; it only applies to commits and PRs Codex creates, which this skill never does.
+Give the agent this complete folder and point it at `SKILL.md`. Use any supported invocation or a plain request. The `slack` route includes team chat and the `pr` route includes merge requests. Profiles and host settings are optional. Without Python or scratch files, only an explicitly unverified manual draft is available.
 
 ## Voice data
 

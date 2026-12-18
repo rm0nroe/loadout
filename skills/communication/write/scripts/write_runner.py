@@ -49,15 +49,16 @@ ROUTES = {
 }
 
 # Order matters: more specific patterns claim their words first.
+REVIEW_REQUEST = r"(?:pr|mr|pull request|merge request)"
 REQUEST_PATTERNS = [
-    ("pr-comment", r"\b(pr|pull request|review) comments?\b|\bcomment on (the|this|my|a) (pr|pull request)\b|\breview repl(y|ies)\b"),
-    ("pr", r"\b(pr|pull request) (title|description|body|desc)s?\b|\bpr desc\b|\bdescribe (the|this|my) (pr|pull request)\b"),
+    ("pr-comment", rf"\b({REVIEW_REQUEST}|review) comments?\b|\bcomment on (the|this|my|a) {REVIEW_REQUEST}\b|\breview repl(y|ies)\b"),
+    ("pr", rf"\b{REVIEW_REQUEST} (title|description|body|desc)s?\b|\bdescribe (the|this|my) {REVIEW_REQUEST}\b"),
     ("commit", r"\bcommit messages?\b"),
     ("release-notes", r"\brelease notes?\b|\bchangelog\b"),
     ("postmortem", r"\bpost-?mortem\b|\bincident (report|review)\b"),
-    ("ticket", r"\b(ticket|jira|linear issue)\b"),
+    ("ticket", r"\b(ticket|jira|linear issue|bug report|work item|issue ticket)\b|\b(draft|file|write|create|open) (an? |the )?issue\b"),
     ("email", r"\be-?mail\b"),
-    ("slack", r"\bslack\b|\bdm\b|\bthread repl(y|ies)\b|\bstandup (update|post)\b"),
+    ("slack", r"\b(slack|dm|chat message|chat reply|channel post|direct message)\b|\bthread repl(y|ies)\b|\bstandup (update|post)\b"),
     ("article", r"\b(article|blog post|essay)\b"),
     ("docs", r"\b(docs|documentation|readme)\b"),
     ("site-copy", r"\b(site|board|ui|product|page|web) copy\b|\bmicrocopy\b"),

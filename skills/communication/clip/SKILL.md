@@ -1,36 +1,27 @@
 ---
 name: clip
-description: "macOS only. Use whenever the user asks to copy, clip, or put ANY text on their clipboard for pasting into Slack, Jira, Notes, or Docs, however short or simple the text. pbcopy is never sufficient here: it pastes literal *asterisks*, backticks, and dashes into Slack, which is the failure this skill exists to prevent. Also use when the user says a paste lost its bold or bullets, or asks for 'the shell script for this'. Usage: /clip [slack|jira] for the last finalized draft in chat, or /clip <markdown file> [slack|jira]"
-compatibility: macOS only. Requires Python 3, textutil, osascript and access to the system clipboard.
+description: Copy a draft or Markdown file as rich text for pasting into chat, a tracker or a document. Use when asked to copy or clip formatted text or repair a paste that lost its formatting.
 ---
 
-# Rich-Text Clipboard Copy
+# Copy formatted text
 
-Put a markdown draft on the macOS clipboard as rich text so the paste target renders bold, bullets, code, and links natively. macOS only: needs `osascript`, `textutil`, and NSPasteboard. `pbcopy` is the wrong tool here: it ships plain text, and Slack shows literal `*asterisks*` and backticks.
+Use the supplied file or the most recent finalized draft. Confirm the source if the choice is ambiguous. Preserve the wording and links. Only replace the clipboard on the intended device. Never submit text to the destination.
 
-## Typical call
+## Choose an available route
 
-The user usually runs `/clip slack` or `/clip jira` with no file. That means: take the last finalized draft in the chat (the status update, the comment, the answer the user just approved), write it to a scratchpad `.md`, and clip it for that target. When it is ambiguous which chat text the user means, pick the most recent finalized draft and name it in the confirmation. If the user passes a file, use that file.
+1. Check which clipboard the agent can reach, what formats it accepts and whether it belongs to the user’s active desktop. A remote shell or container may have a different clipboard. Prefer a host tool that can write rich text to the correct device.
+2. Use an available safe Markdown renderer or the bundled `scripts/md2html.py`. Resolve paths from this skill directory. With Python 3, run `python3 -I "<skill-dir>/scripts/md2html.py" "<draft.md>" "<draft.html>"` in private scratch space. Use a new output path. The converter also accepts stdin and writes stdout when given no paths.
+3. Use the target's supported format. A plain-text destination can receive plain text on explicit request. Preserve rich formatting by default.
 
-## Steps
+| Available capability | How to deliver |
+|---|---|
+| Host clipboard API | Write sanitized HTML or rich text through the host. Include a plain-text representation when supported. |
+| macOS with Bash, Python 3, `textutil` and `osascript` | From this skill directory, run `bash scripts/clip-slack.sh "<draft.md>"` for Slack's attributed-string paste. Use `bash scripts/clip.sh "<draft.md>"` for Jira, Notes, Docs and other HTML/RTF targets. Both convert Markdown themselves. |
+| Wayland with `wl-copy` | Run `wl-copy --type text/html < "draft.html"` on the desktop. |
+| X11 with `xclip` | Run `xclip -selection clipboard -t text/html -i < "draft.html"` on the desktop. |
+| Windows or another desktop with a rich clipboard command | Verify HTML support in local help first. For example, only use `Set-Clipboard -AsHtml` when that switch is available. Provide the rendered HTML as one UTF-8 string. |
+| No usable rich clipboard | Return a rendered draft or a self-contained HTML file that the user can open and copy. Say the clipboard was not changed. |
 
-1. Write the draft to a `.md` file in the scratchpad. GFM subset only: `**bold**`, `` `code` ``, fenced ```` ``` ```` code blocks (multi-line commands only; a one-liner stays inline in backticks), `- ` bullets (nesting by two spaces), `[text](url)`, blank line between paragraphs. No headings in Slack drafts; use a bold label line instead.
-2. Pick the target and run the matching script (paths are relative to this skill's directory). They are not interchangeable.
+The bundled renderer supports bold, inline code, fenced code, headings, nested dash bullets (two spaces per level), paragraphs and HTTP(S) links. Avoid raw HTML and unsupported formatting. Use descriptive link labels for trackers that expand bare URLs into cards.
 
-   | Target | Command | Why |
-   |---|---|---|
-   | Slack | `scripts/clip-slack.sh <file>` | Slack is Electron and ignores AppleScript clipboard classes. This writes an NSAttributedString plus `public.html` and `public.rtf`. |
-   | Jira, Notes, Docs | `scripts/clip.sh <file>` | AppleScript `«class HTML»` + `«class RTF »` + `«class utf8»` plain text for terminals. Jira pastes `[text](url)` as an inline link instead of a smart-link card. |
-
-3. Confirm the script printed `clipboard: ... rich text from <file>`. Tell the user it is on the clipboard and which target it was built for. The clipboard is the deliverable; chat text is only a preview.
-4. Re-run after every edit the user asks for. The clipboard does not update itself.
-
-## Rules
-
-- Never fall back to `pbcopy`, `echo | pbcopy`, or hand-written Slack mrkdwn (`*bold*`, `•`). That was the failure that created this skill.
-- Bare Jira URLs in a Slack draft unfurl into title cards mid-sentence. Use `[PROJ-123](url)` link text inside sentences.
-- The user's voice rules still apply to the content. This skill only handles delivery.
-
-## Scripts
-
-`scripts/md2html.py` is the shared converter (GFM subset to HTML). `clip-slack.sh` and `clip.sh` both call it, then `textutil` for RTF. No pandoc dependency.
+Check the tool result before claiming success. Name the source, target and format. If delivery fails, report the error and offer the rendered result. Never silently substitute a plain-text copy. A successful write verifies delivery to the clipboard only. Do not claim a successful paste without observing it. Refresh the copy after requested edits.

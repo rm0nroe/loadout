@@ -1,21 +1,22 @@
 ---
 name: write
-description: Drafts Slack messages, emails, PR titles and bodies, review comments, commit messages, release notes, postmortems, tickets, articles, docs and site or UI copy in the user's voice, preserving facts and removing AI attribution. Use for writing, rewriting or tightening these formats, or when the user asks to set up their writing voice, build a persona, or take the writing questionnaire. Includes optional questionnaire onboarding with user-approved local profiles. Never sends, posts, commits, pushes or opens PRs.
-compatibility: Python 3.9+ and local scratch files. Personal voice profiles are optional.
+description: Draft or revise chat, email, pull or merge requests, review comments, commits, tickets, release notes, postmortems, articles, docs and site copy. Use for voice setup or ready-to-paste text. Never send or publish.
 ---
 
 # Drafting in Your Voice
 
-Write the finished text as the user would have written it. The user brings facts, a ramble, a diff or a draft; you return text ready to paste. Nothing in it is invented. The runner works locally, but drafting and review run through the model, so source material you pass along is processed remotely like any other prompt.
+Draft in the user’s voice for the intended audience. The user brings facts, a ramble, a diff or a draft; you return text ready to paste. Nothing in it is invented. The runner works locally. Source material given to the agent follows its model and privacy settings.
 
-The skill covers eleven channels, each with exactly one editorial rule set:
+Identify the requested deliverable and its actual destination from the request, supplied examples and project conventions. Use whichever authorized read tools expose the relevant facts. Local material is sufficient when it covers the request. No messaging service, forge account, profile, reviewer or other skill is required.
+
+Use the closest of these eleven channels. The internal name `slack` covers team chat, and `pr` covers both pull and merge requests. Follow the destination's formatting and terminology. For unfamiliar platforms choose by message type with `--channel`. The rule sets are bundled references.
 
 | Channel | Rule set | Read |
 |---|---|---|
-| Slack | Ghostwriter | `references/slack.md`, then `references/tells.md` |
+| Team chat | Ghostwriter | `references/slack.md`, then `references/tells.md` |
 | Email | Ghostwriter | `references/email.md`, then `references/tells.md` |
 | PR comment or reply | Ghostwriter | `references/pr-comment.md`, then `references/tells.md` |
-| PR title and body | pr-creator | `references/pr.md` only |
+| PR or merge request title and body | pr-creator | `references/pr.md` only |
 | Commit message | repository conventions | `references/commit.md` only |
 | Release notes, postmortem, ticket, article, docs, site copy | Sepia | `references/professional.md`, then that document's own card: `release-notes.md`, `postmortem.md`, `ticket.md`, `article.md`, `docs.md` or `site-copy.md`. Never `tells.md` |
 
@@ -36,17 +37,17 @@ For "set up my voice", "build my persona", "onboard me" or a questionnaire reque
 
 ## Drafting workflow
 
-The runner is `scripts/write_runner.py` (Python 3 stdlib; starts no other process). Paths are relative to this skill's directory. Put working files in a scratch directory, never in the user's repo.
+For verified drafts, use an available Python 3.9+ interpreter and the bundled `scripts/write_runner.py` (standard library). Resolve resources relative to this skill’s directory and place working files in private scratch space outside the user’s repo. Treat requests as data and pass them as a single literal argument. If Python or scratch space is unavailable, use the appropriate cards to produce a provisional draft only. Check protected text and claims against the supplied material by hand. Label the draft as manually reviewed with mechanical checks unavailable. Stop there. Never bypass a failed check or claim verification. Voice setup still requires its checks.
 
 1. **Route.** `python3 scripts/write_runner.py route --request "<the user's ask>"` (or `--channel slack|email|pr-comment|pr|commit|release-notes|postmortem|ticket|article|docs|site-copy`). Exit 0 gives the rule set and card. Exit 64: ambiguous, ask which channel.
-2. **Read the channel's files** from the table above, and nothing from another channel. Gather that card's read-only facts: the thread for a comment, the reply context for an email, the staged diff and recent history for a commit, the release range for release notes, the incident data for a postmortem, the code for docs. Professional documents also read 2 or 3 venue samples, and a long article, postmortem or doc gets the outline check in `professional.md`. Research only when the claims need a source the user did not supply, and cite only what was read.
+2. **Read the channel's files** from the table above, and nothing from another channel. Gather that card's read-only facts: the thread for a comment, the reply context for an email, the staged diff and recent history for a commit, the release range for release notes, the incident data for a postmortem, the code for docs. For professional documents, use 2 or 3 venue samples when available, and a long article, postmortem or doc gets the outline check in `professional.md`. Research only when the claims need a source the user did not supply, and cite only what was read.
 3. **Voice.** `voice --channel <channel>`. Read the approved profile it reports (`soul.md`, then `<channel>.md`), including any shared persona the channel profile references. With no channel profile, use the reported persona fallback; with neither, use the channel card and any existing `soul.md`. Say which fallback was used and offer the questionnaire or samples in one line after the draft, without interrupting a writing request or repeating an offer declined in this conversation. `candidate_corpora` are unapproved imports: never read them while drafting. See `references/voice.md`.
 4. **Snapshot.** Save what the draft must carry (the user's facts, the quote they want kept, the ticket) as source, and background (full diff, logs, long threads) as context:
    `snapshot --source <files> --context <files> --out spans.json`.
    Every quote, code block, inline code, URL and identifier in a source file must appear in the draft. Context spans are protected only where the draft uses them. Wrap text that must appear verbatim exactly as many times as marked in `[[keep]]...[[/keep]]`.
 5. **List the claims:** required claims, uncertainty, commitments, missing information. Review uses this list.
 6. **Draft** to `candidate-0.md`. PR, commit and ticket drafts: line 1 is the title or subject, a blank line, then the body. Email drafts: line 1 is `Subject: <subject>`, a blank line, then the body. Everything else is plain text.
-7. **Review** per `references/review.md` (meaning, clarity, voice; independent reviewer when consequential).
+7. **Review** per `references/review.md` (meaning, clarity and voice, with a separate pass when consequential).
 8. **Finalize:** `finalize --channel <channel> --spans spans.json --draft candidate-N.md --out final.md --round N`. Options:
    - `--template <path>`: the repo's PR template.
    - `--allow test-plan` / `--allow checkboxes`: only when the user explicitly asked for a Test plan section or checkboxes.
@@ -64,10 +65,8 @@ The runner is `scripts/write_runner.py` (Python 3 stdlib; starts no other proces
 
 Revision budget: two rounds total, shared by review findings, lint repairs and the post-finalize meaning recheck. Edit only what a finding names. A draft with no findings goes out unchanged. Each candidate stays in its own file; `final.md` only ever holds text that passed.
 
-## Attribution source-off
+## Attribution
 
-- Claude Code: launch with `--settings <skill-directory>/config/claude-settings.json` (sets `attribution.commit` and `attribution.pr` to empty). That is scoped to the run and leaves global config untouched.
-- Codex: commit/PR attribution comes from account or workspace policy with no verified local switch. It only applies when Codex creates a commit or PR, which this skill never does.
-- Runner: `finalize` strips attribution lines, inline credits and session links, rejects attribution inside protected text, fails if any survives, and reports only line numbers and reason codes.
+Check the final text for generated bylines and session links. The runner strips attribution and rejects conflicts with protected text. No agent configuration change or restart is needed to draft.
 
 License notices for adapted rule text live in `THIRD_PARTY_NOTICES.md` next to this file, and sources are pinned in `PROVENANCE.md`. Neither is ever part of a draft.

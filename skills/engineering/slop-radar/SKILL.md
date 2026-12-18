@@ -1,7 +1,6 @@
 ---
 name: slop-radar
 description: Use when the user asks to audit, critique, or detect AI slop, vibe-coded sameness, generic template aesthetics, or unmotivated frontend design choices in a screenshot, live URL, route, component, or source tree.
-compatibility: Source or visual input. Live interaction checks require browser access.
 ---
 
 # AI Slop Design Audit
@@ -24,7 +23,7 @@ Do not claim that AI produced a frontend. `slop-like` describes the observable r
 
 ## Pin the audit
 
-Before judging, state what evidence is available:
+Use the available browser, image viewer or project tooling. If a live site is inaccessible, work from supplied captures or source and name the missing checks. A URL alone provides no visual evidence.
 
 | Input | Evidence you may claim |
 |---|---|
@@ -38,7 +37,7 @@ Record the target, inspected viewports or files, and missing evidence. If a brie
 ## Audit workflow
 
 1. **Read intent.** Identify the product, audience, primary task, desired tone, and supplied design constraints. If these are unknown, mark Fitness as `unknown` where necessary instead of inventing intent.
-2. **Inspect the rendered experience first.** Record the initial hierarchy, specificity, coherence, and repeated visual language before source details anchor the judgment.
+2. **Inspect the rendered experience first when available.** Record the initial hierarchy, specificity, coherence, and repeated visual language before source details anchor the judgment.
 3. **Inspect source when available.** Corroborate visible patterns through shared tokens, components, typography imports, icon usage, copy, and motion primitives. Cite exact `file:line` locations.
 4. **Judge the two axes independently.** A familiar convention may fit the product; an unusual design may still fit poorly.
 5. **Report and stop.** Prioritize no more than five actionable findings. Do not manufacture findings to fill the quota.

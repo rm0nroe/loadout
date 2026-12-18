@@ -1,12 +1,11 @@
 ---
 name: improvement-loop
 description: Iteratively improve a product, workflow or codebase one measurable capability at a time. Use when asked to identify gaps, implement improvements and recheck results across iterations.
-compatibility: Planning works from supplied material. Implementation and validation use the target's available editing and testing tools.
 ---
 
 # Improve one capability at a time
 
-Establish the user’s objective, constraints, stopping condition and permitted actions. Use one running record in the conversation with the iteration, selected gap, baseline, result and remaining work. Follow the target's own instructions. No specific language, tracker, network service, persistent file or other skill is required.
+Establish the user’s objective, constraints, stopping condition and permitted actions. Use one running record in the conversation with the iteration, selected gap, baseline, result and remaining work. Identify the available evidence and the project’s own build, test and review commands from its instructions, configuration and existing workflows. Use supplied examples for planning when no workspace is available. No specific language, tracker, network service, persistent file or other skill is required.
 
 1. **Research.** Inspect current behavior, user evidence and any relevant requirements. Distinguish observations from guesses. Rank gaps by user impact, confidence and effort. Choose one within scope. Record a reproducible baseline and what success means.
 2. **Design.** Compare the smallest viable change with reuse, doing nothing and any materially different alternative. Consider failure modes, cost, maintenance and reversibility against the same success criteria.

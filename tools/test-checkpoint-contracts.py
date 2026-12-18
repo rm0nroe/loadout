@@ -107,6 +107,42 @@ class Checkpoints(unittest.TestCase):
         rev = self.save()['revision']
         self.load(rev, error='tracker is done')
 
+    def test_tracker_only_without_git_or_a_provider_cli(self):
+        self.env['PATH'] = ''
+        record = dict(id='board/team/47', state='Working',
+                      revision={'owner': 'dev', 'comments': ['one'], 'labels': ['a', 'b']})
+        self.sources = {'tracker': record}
+        rev = self.save()['revision']
+        self.assertNotIn('comments', self.path.read_text())
+        record['revision'] = dict(reversed(list(record['revision'].items())))
+        self.assertEqual(self.load(rev)['notes'], 'first')
+        self.assertEqual(self.save(rev)['revision'], rev)
+        record['revision']['comments'].append('two')
+        self.load(rev, error='refresh required: tracker')
+        record['revision'] = {}
+        self.save(rev, error='revision')
+
+    def test_local_work_file_without_git_or_network(self):
+        self.env['PATH'] = ''
+        work = self.cwd / 'work queue.txt'
+        work.write_text('47 ready')
+        self.sources = {'backlog': work.name}
+        rev = self.save()['revision']
+        self.assertEqual(self.load(rev)['notes'], 'first')
+        work.write_text('47 blocked')
+        self.load(rev, error='refresh required: backlog')
+
+    def test_provider_only_merge_request(self):
+        self.env['PATH'] = ''
+        mr = dict(id='forge.example/team/project/merge_requests/4', head='a'*40,
+                  base='release/next', base_head='b'*40, state='opened',
+                  revision={'checks': ['passed'], 'reviews': ['pending']})
+        self.sources = {'pr': mr}
+        rev = self.save()['revision']
+        self.assertEqual(self.load(rev)['notes'], 'first')
+        mr['revision']['reviews'] = ['changes requested']
+        self.load(rev, error='refresh required: pr')
+
     def test_no_path_traversal_symlinks_or_reserved_keys(self):
         for key in ['..', 'a/b', 'a..b', 'launch-run-abc', 'SendIt-123', 'a\\b', '.history']:
             self.save(key=key, error='blocked')

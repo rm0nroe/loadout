@@ -9,7 +9,7 @@ Text the user wrote, then the approved `pr-comment.md` profile, then `soul.md`, 
 ## Gather facts (read-only)
 
 - The thread: the comment being answered and what came before it. Pass it as source.
-- The code it points at: the file, line and surrounding diff hunk. `git diff <base>...HEAD -- <file>` or `gh pr view --json baseRefName` is enough; large diffs go in as context.
+- The code it points at: the file, line and surrounding diff hunk. Use the supplied patch, the provider’s review tools or `git diff <base>...HEAD -- <file>`. Large diffs go in as context.
 - What the user decided or ran. Never claim a test passed, a fix landed or a commit exists unless the user said so or the read-only output shows it.
 
 ## Two kinds of comment
