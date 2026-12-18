@@ -1,6 +1,7 @@
 ---
 name: docs-prune
 description: Analyze a repo's documentation corpus and prune/exclude stale docs so knowledge-graph and vault tooling (graphify, Obsidian sync) index only live, high-signal content. Use whenever the user wants to "prune docs", "clean up documentation", "make the repo less doc heavy", "reduce graph noise", prepare a repo for a graphify build or Obsidian vault sync, or asks whether old plans/archives/research files are safe to remove. Also use before any first graphify semantic pass on a doc-heavy repo, or when graph queries return stale/dead documents next to live ones.
+compatibility: Repository access for analysis. Graphify is optional and needed only for Graphify-specific indexing and verification.
 ---
 
 # Stale Documentation Pruning
@@ -68,6 +69,8 @@ State the honest motive (graph signal, not cost). Wait for approval: this is
 the user's judgment call, not yours.
 
 ### 4. Apply exclusions
+
+Use the project’s actual indexer. For a different indexer, apply its documented exclusion rules and verify with that tool. If there is no indexer or it is unavailable, stop with the approved exclusion proposal and state what remains unverified. The commands below apply only to Graphify.
 
 Write `.graphifyignore` at repo root with a comment explaining reversal:
 

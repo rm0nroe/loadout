@@ -1,6 +1,7 @@
 ---
 name: write
 description: Drafts Slack messages, emails, PR titles and bodies, review comments, commit messages, release notes, postmortems, tickets, articles, docs and site or UI copy in the user's voice, preserving facts and removing AI attribution. Use for writing, rewriting or tightening these formats, or when the user asks to set up their writing voice, build a persona, or take the writing questionnaire. Includes optional questionnaire onboarding with user-approved local profiles. Never sends, posts, commits, pushes or opens PRs.
+compatibility: Python 3.9+ and local scratch files. Personal voice profiles are optional.
 ---
 
 # Drafting in Your Voice

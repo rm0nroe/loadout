@@ -1,6 +1,7 @@
 ---
 name: slop-radar
 description: Use when the user asks to audit, critique, or detect AI slop, vibe-coded sameness, generic template aesthetics, or unmotivated frontend design choices in a screenshot, live URL, route, component, or source tree.
+compatibility: Source or visual input. Live interaction checks require browser access.
 ---
 
 # AI Slop Design Audit
@@ -9,7 +10,7 @@ Audit whether a frontend feels authored for its product or assembled from common
 
 **The brief overrides the baseline. Every tell is a heuristic, never a conviction by itself. Judge clusters and intent, not isolated stylistic choices.**
 
-This skill audits and reports. Do not edit the frontend unless the user separately asks for implementation. For copy, report the pattern and quote it; route rewrites to the humanizer skill.
+This skill audits and reports. Do not edit the frontend unless the user separately asks for implementation. Quote copy patterns as evidence. Leave rewrites for a separate request.
 
 ## Vocabulary
 

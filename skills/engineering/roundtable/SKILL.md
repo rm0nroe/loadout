@@ -1,11 +1,12 @@
 ---
 name: roundtable
-description: "Run a multi-perspective roundtable on a decision: 4 parallel background agents argue it against the actual code with file:line evidence, then their positions are synthesized into consensus, likely, split, and lone-wolf buckets with an action plan. Usage: /roundtable <question or decision>"
+description: "Run a multi-perspective roundtable on a decision: four roles assess it against the actual code with file:line evidence, then their positions are synthesized into consensus, likely, split, and lone-wolf buckets with an action plan. Usage: /roundtable <question or decision>"
+compatibility: Repository access and writable temporary storage. A single agent can perform all four passes.
 ---
 
 # Multi-Perspective Decision Debate
 
-Launch 4 parallel background agents that independently analyze the codebase and argue from different perspectives about the topic provided in `$ARGUMENTS`. When all 4 finish, synthesize their positions into a majority-consensus recommendation.
+Use the user's decision and constraints. Assess the actual code from each of the four roles below, then tally the findings and recommend an action.
 
 ## Setup
 
@@ -53,14 +54,14 @@ Write position to `$RUN_DIR/qa-reliability.md` with:
 
 ## Instructions
 
-1. Launch all 4 agents in parallel with your runtime's subagent tool, in the background where it supports that (in Claude Code: the Agent tool with `run_in_background: true`). With no subagent tool, write the 4 positions yourself one at a time, each from only its own role's brief, then continue
+1. Work through the four roles sequentially, using only each role's brief for its pass. Use independent agents in parallel only where available and authorized. State which method you used.
 2. Each agent should read relevant source files, issue trackers if present (e.g. ISSUES.md, BACKLOG.md, BUGS.md), and git history
 3. Each writes their position to its designated file in `$RUN_DIR`
 4. After all 4 complete, run the synthesis below automatically
 
 **Important**: Each agent must reference actual code, files, and line numbers. No hand-waving. Be specific.
 
-Adapt each agent's prompt to incorporate the specific topic from `$ARGUMENTS` and the current project context.
+Adapt each agent's prompt to incorporate the specific topic from the request and the current project context.
 
 ## Synthesis
 
@@ -99,7 +100,7 @@ Adapt each agent's prompt to incorporate the specific topic from `$ARGUMENTS` an
 
 5. End with a concrete **recommended action plan**: an ordered list of next steps the user can execute, based on consensus items and resolved splits.
 
-6. If `$ARGUMENTS` contains additional context or constraints (e.g., "focus on pre-merge items only"), filter the synthesis accordingly.
+6. If the request contains additional context or constraints (e.g., "focus on pre-merge items only"), filter the synthesis accordingly.
 
 ### Synthesis rules
 

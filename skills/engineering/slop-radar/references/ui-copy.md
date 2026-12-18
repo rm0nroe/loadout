@@ -1,6 +1,6 @@
 # UI copy tells
 
-Load this when the target has meaningful copy: hero and section headlines, value props, feature cards, CTAs, pricing, empty states, and error messages. Long-form article and doc prose is out of scope; route it to the humanizer skill.
+Load this when the target has meaningful copy: hero and section headlines, value props, feature cards, CTAs, pricing, empty states, and error messages. Exclude long-form articles and documentation from this audit.
 
 Copy tells follow the same finding threshold as visual tells: one phrase alone is weak evidence, a pattern repeated across sections is strong, and a documented brand voice can justify a convention. Quote the exact string as evidence. Report the pattern; do not rewrite the copy.
 

@@ -1,12 +1,18 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Loadout: 13 agent skills in three field kits for Claude Code and Codex, built for the task" width="100%">
+  <img src="assets/banner.svg" alt="Loadout: 14 agent skills in three field kits, built for the task" width="100%">
 </p>
 
 # loadout
 
 Agent skills I use every day, cleaned up for other people. Small on purpose: each one does one job and was kept because it kept earning its place.
 
-Works in Claude Code and Codex, and in other runtimes that read `SKILL.md`. `clip` needs macOS, and in Codex it needs approval to run outside the sandbox.
+Use the plugin or copy a complete skill folder into an agent that reads [Agent Skills](https://agentskills.io/specification). Each folder includes its own instructions and any scripts or references it needs. Check its compatibility field for platform and tool requirements.
+
+## Updating to 3.0.0
+
+The two commands `checkpoint-save` and `checkpoint-load` now share one [checkpoint](skills/productivity/checkpoint/SKILL.md) skill. Use `checkpoint save OPS-17` or `checkpoint load OPS-17`. The separate `checkpoint-list` command shows active keys. Existing files stay in place. To consolidate earlier saves, identify the files for one ticket, reconcile them with current work and ask for a new save linking those files under **Supersedes**. Keep any original files that the links point to.
+
+This version includes the site-copy writing channel, `issue-verify` and `improvement-loop`. Refresh the plugin or replace the copied folders and start a fresh session. Check the installed manifest for version `3.0.0`. If you copied older Loadout skills by hand, retire only your verified old Loadout copies. Other packages may provide similarly named commands.
 
 ## Install
 
@@ -44,17 +50,20 @@ Then, in any Claude Code session:
 
 In Claude Code, skills installed as a plugin are namespaced (`/loadout:<skill>`). Copied into `~/.claude/skills/`, they run as `/<skill>`. Most also trigger on plain requests ("draft a PR description", "explain that simply").
 
-In Codex, invoke a copied skill as `$write`, `$relay`, or `$checkpoint-load`. Start a fresh session after updating installed skills so the new names are discovered.
+In Codex, invoke a copied skill as `$write`, `$relay`, or `$checkpoint load OPS-17`. Start a fresh session after updating installed skills so the new names are discovered.
 
 ## Requirements
 
-- `write`: Python 3.9+ (standard library only). Voice profiles are optional and live in `~/.config/ghostwriter/` (override with `$GHOSTWRITER_HOME`), never in this repo.
-- `clip`: macOS (`osascript`, `textutil`) and Python 3.
-- `checkpoint-load`: sealed Send It checkpoints require Git, Python 3, and Groundwork's installed runtime; ordinary checkpoints need no extra tools.
-- `exec-recap`: `git`, and the [GitHub CLI](https://cli.github.com/) (`gh`) for release lists and notes.
-- `docs-prune`: classifying docs needs nothing extra. Writing `.graphifyignore` and rebuilding or verifying the graph needs [graphify](https://pypi.org/project/graphifyy/) (`uv tool install graphifyy`).
-- `readme-banner`: [uv](https://docs.astral.sh/uv/) (runs the outline script with Python 3.10+ and fetches `fonttools` itself) and `rsvg-convert` from librsvg (`brew install librsvg`) for render checks.
-- Everything else: a runtime that reads `SKILL.md`.
+| Skill | Access and tools |
+|---|---|
+| `checkpoint`, `checkpoint-list` | Private local storage. Save and load need Python 3.9+ and access to the sources being checked. Git checks need Git. Listing can run alone. |
+| `issue-verify`, `improvement-loop`, `roundtable` | Supplied material or workspace access. Implementation needs the project's own tools. Roundtable needs scratch files. All three can run with one agent. |
+| `write` | Python 3.9+ standard library. Optional voice profiles live in `~/.config/ghostwriter/` or `$GHOSTWRITER_HOME`. |
+| `clip` | macOS, Python 3, `osascript`, `textutil` and clipboard permission. |
+| `exec-recap` | Git for history. Use an available provider client or supplied release records. |
+| `docs-prune`, `slop-radar` | Source access or supplied evidence. Graphify operations need Graphify. Live UI checks need browser access. |
+| `readme-banner` | uv, Python 3.10+, fonttools, a licensed font and rsvg-convert. First use may download dependencies. |
+| `relay`, `break-it-down`, `simplify` | The conversation or supplied material. |
 
 ## Communication
 
@@ -67,15 +76,19 @@ In Codex, invoke a copied skill as `$write`, `$relay`, or `$checkpoint-load`. St
 
 ## Sessions
 
-Save where you are, clear context, pick up later. Ordinary state files live in `~/.claude_states/<repo-name>/`, outside every repo. Groundwork sealed checkpoints stay in the current worktree's Git directory.
+One ticket has one active file, such as `~/.local/share/loadout/checkpoints/acme-ops/OPS-17.md`. Set `LOADOUT_CHECKPOINT_DIR` to an absolute path for another private store. Scope identifies the owning project across worktrees. The key comes from your tracker, local backlog or a stable name you choose.
 
-- **checkpoint-save**: saves session progress to a named state file.
-- **checkpoint-load**: loads a saved state file back into a fresh session. `sendit-<run-uuid>` reads a sealed Groundwork checkpoint through its installed runtime; validation failure blocks loading and never restarts work.
-- **checkpoint-list**: lists the saved state files for the current project.
+- **checkpoint save OPS-17** replaces the current handoff and links earlier versions under **Supersedes**. Identical saves do nothing. A concurrent change blocks the overwrite.
+- **checkpoint load OPS-17** requires fresh evidence. A local backlog works offline. For a PR the agent must check the latest head, actual target and its current tip, review state and linked tickets. If a required source changed or cannot be checked, reconcile before resuming.
+- **checkpoint-list** shows current keys grouped by scope, without opening old versions.
+
+Keep team status in the PR description and the relevant work record. The [checkpoint helper](skills/productivity/checkpoint/references/sources.md) compares provider observations supplied by your agent. It never publishes status or restarts automated work. Sealed checkpoints remain with the controller that owns them.
 
 ## Engineering
 
-- **roundtable**: four parallel agents (product, tech lead, devil's advocate, QA) argue a decision against your actual code, then the positions are tallied into a consensus and an action plan.
+- **issue-verify** checks each reported problem against current evidence, separating confirmed defects, prior fixes, inaccurate claims and unknowns.
+- **improvement-loop** selects one measurable gap, compares options, implements within scope and checks the result before another iteration.
+- **roundtable** compares four perspectives on a decision and turns the findings into an action plan. It can run sequentially or with authorized reviewers.
 - **slop-radar**: audits a screenshot, URL or source tree for generic, AI-template design choices.
 - **docs-prune**: finds stale docs so code indexers and knowledge graphs only see live content.
 - **readme-banner**: designs a README hero banner as one self-contained SVG, wordmark converted to font outlines so it renders the same on every machine. Made this repo's banner.
@@ -83,3 +96,7 @@ Save where you are, clear context, pick up later. Ordinary state files live in `
 ## License
 
 MIT. `write` includes third-party material under MIT; see its [third-party notices](skills/communication/write/THIRD_PARTY_NOTICES.md). The banner uses Saira Stencil One outlines; its [SIL Open Font License](assets/SAIRA-STENCIL-OFL.txt) is included beside the SVG.
+
+## Release checks
+
+Run `python3 tools/check-package.py <previous-release-commit>` before publishing. It checks the skill inventory and banner count and rejects a reused version. Run `python3 tools/test-checkpoint-contracts.py` and `python3 -m unittest discover -s skills/communication/write/tests`. On macOS also run `python3 -m unittest discover -s skills/communication/clip/tests`.

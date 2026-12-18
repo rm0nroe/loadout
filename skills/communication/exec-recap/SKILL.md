@@ -1,6 +1,7 @@
 ---
 name: exec-recap
 description: Summarizes what shipped in a version range, date range or commit range as a plain-language TLDR for a non-technical executive who has never seen the project. Use when the user asks for a TLDR, recap, summary or "what changed" for executives, leadership, stakeholders or a non-technical audience, across versions ("1.6 to 1.7"), a time window ("last two days", "since Oct 1") or commits ("since a1b2c3d", "between two hashes").
+compatibility: Git for repository history. Use a provider client or supplied records for releases and pull requests.
 ---
 
 # Exec recap
@@ -9,17 +10,19 @@ Turn a range of work into a recap a busy executive who has never heard of the pr
 
 ## 1. Pin the range
 
-Run `git fetch --tags` first, then resolve the request into two lists: the **releases** in range and the **commits** in range on the main branch (`origin/main`; when development and public repos are split, use the one the user points at). The user's wording picks one of three kinds:
+Use the requested repository and branch. Otherwise resolve its actual default branch from the provider or the remote HEAD. Select the remote associated with that repository, including on forks. Fetch tags and the selected branch when access allows. Use the verified tip as `<tip>` below. For a local-only repo, use the confirmed local branch or requested commit. Disclose any limits on freshness. If several branches fit and the choice affects the answer, ask instead of guessing.
 
-- **Versions** ("from 1.6 to 1.7.1", "since 1.5"). Read the release list (`gh release list -L 50`; no GitHub releases: tags plus `CHANGELOG.md`). **From** = the first release of the starting line ("from 1.6" means 1.6.0); **To** = the version named, or the latest release when none is. If **To** is not released yet, the recap ends at the latest release and the first line says so plainly ("The latest release is 1.7.0. There is no 1.7.1 yet."). Commits = `<tag before From>..<To>`, plus `<latest-tag>..origin/main` as pending work.
-- **Dates** ("last two days", "this week", "since Oct 1", "Oct 1 to Oct 7"). Calendar days in the user's local time zone, today counted as day one ("last two days" = yesterday and today); an open end runs to now. Releases = those whose `publishedAt` falls in the window (`gh release list -L 50 --json tagName,publishedAt`; `publishedAt` is UTC, so convert to the user's zone before comparing). Commits = `TZ=<user zone> git log origin/main --since=<start 00:00> --until=<end 23:59>` (git reads the window in the process time zone).
-- **Commits** ("since a1b2c3d", "between a1b2c3d and e4f5a6b"). Confirm each hash exists (`git cat-file -e <sha>^{commit}`) and that the first is an ancestor of the second (`git merge-base --is-ancestor A B`; swap them when given in reverse). "Since A" = `A..origin/main`, A itself excluded; "between A and B" = `A..B`. Releases = tags in that span (`git tag --merged B --no-merged A`); a release tagged on A itself stays out, like A.
+Use the available provider's release and merge records. Commands beginning with `gh` below are optional GitHub examples. Other providers can supply equivalent records through an API, CLI or export. Without them, use reachable tags, changelogs and commit history. Explicitly distinguish committed work from confirmed releases. Never infer deployment from a merge.
+
+- **Versions** ("from 1.6 to 1.7.1", "since 1.5"). Read the release list (`gh release list -L 50`; no GitHub releases: tags plus `CHANGELOG.md`). **From** = the first release of the starting line ("from 1.6" means 1.6.0); **To** = the version named, or the latest release when none is. If **To** is not released yet, the recap ends at the latest release and the first line says so plainly ("The latest release is 1.7.0. There is no 1.7.1 yet."). Commits = `<tag before From>..<To>`, plus `<latest-tag>..<tip>` as pending work.
+- **Dates** ("last two days", "this week", "since Oct 1", "Oct 1 to Oct 7"). Calendar days in the user's local time zone, today counted as day one ("last two days" = yesterday and today); an open end runs to now. Releases = those whose `publishedAt` falls in the window (`gh release list -L 50 --json tagName,publishedAt`; `publishedAt` is UTC, so convert to the user's zone before comparing). Commits = `TZ="$zone" git log "$tip" --since="$start" --until="$end"` (git reads the window in the process time zone).
+- **Commits** ("since a1b2c3d", "between a1b2c3d and e4f5a6b"). Confirm each hash exists (`git cat-file -e <sha>^{commit}`) and that the first is an ancestor of the second (`git merge-base --is-ancestor A B`; swap them when given in reverse). "Since A" = `A..<tip>`, A itself excluded; "between A and B" = `A..B`. Releases = tags in that span (`git tag --merged B --no-merged A`); a release tagged on A itself stays out, like A.
 
 A hash that is missing, a window with no commits, or two hashes on unrelated histories: stop and say which, in one line. Done when both lists are written down with dates (your working notes; the recap carries only the dates in its title).
 
 ## 2. Gather the facts
 
-- Read the notes of every release in the range: `gh release view <tag> --json body -q .body`. Notes already in this conversation count as read.
+- Read fresh release notes for the range, for example `gh release view <tag> --json body -q .body`. Use supplied notes when they cover the selected range.
 - Read every commit in range that no release covers: `git log --format='%h %ad %s%n%b' --date=short <range>`, and the merged PR body behind it when there is one (`gh pr list --state merged --search <sha>`). This work becomes themes like any release, and the status line names which themes are finished but not yet released. With nothing pending, the status line says so in a few words.
 - Status facts come only from evidence in this session, the artifacts (release notes stating builds are attested count), or the user's own word: where it is installed and verified, build attestation, what is pending. A fact you lack is left out. When the installed release is newer than the range's end, say "the latest release, which includes all of this".
 - Done when each release-note bullet and each uncovered commit in range is accounted for: used in a theme, or dropped as invisible to an executive (checksums, upgrade commands, version bumps, CI, docs-only changes, internal refactors with no visible effect).
