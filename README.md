@@ -6,15 +6,27 @@
 
 Agent skills I use every day, cleaned up for other people. Small on purpose: each one does one job and was kept because it kept earning its place.
 
-Use the plugin or copy a complete skill folder into an agent that reads [Agent Skills](https://agentskills.io/specification). Each folder includes its own instructions and any scripts or references it needs. Check its compatibility field for platform and tool requirements.
+Start with a request in plain language. Each skill works on its own. Copy one complete skill directory into any agent that reads [Agent Skills](https://agentskills.io/specification), or point your agent at its `SKILL.md`. Keep its scripts and references beside it. The plugin is optional.
 
-## Updating to 3.0.0
+Skills use the tools your project already has. A local work file can be the entire tracker. A merge request can come from any forge. Read access to a linked record matters only when the task depends on it. If a required source cannot be refreshed, the agent stops before resuming. See [requirements](#requirements) for the few operations that need a runtime or specific access.
+
+## Updating to 3.1.0
+
+All 14 skills can run from their own folders. `write` recognizes merge requests and team chat, `clip` can prepare HTML when a desktop clipboard is unavailable, and `roundtable` can run in one conversation. For trackers without a reliable revision number, `checkpoint` can compare a consistent set of fields across agents.
+
+Refresh the plugin or replace the copied folders and start a fresh session. For a plugin install, check the installed version is `3.1.0`. Existing 3.0.0 checkpoints remain readable. Keep the same revision method when resuming work.
+
+### Upgrading from 2.x
 
 The two commands `checkpoint-save` and `checkpoint-load` now share one [checkpoint](skills/productivity/checkpoint/SKILL.md) skill. Use `checkpoint save OPS-17` or `checkpoint load OPS-17`. The separate `checkpoint-list` command shows active keys. Existing files stay in place. To consolidate earlier saves, identify the files for one ticket, reconcile them with current work and ask for a new save linking those files under **Supersedes**. Keep any original files that the links point to.
 
-This version includes the site-copy writing channel, `issue-verify` and `improvement-loop`. Refresh the plugin or replace the copied folders and start a fresh session. Check the installed manifest for version `3.0.0`. If you copied older Loadout skills by hand, retire only your verified old Loadout copies. Other packages may provide similarly named commands.
+Version 3.0.0 added `issue-verify` and `improvement-loop`. If you copied older Loadout skills by hand, retire only your verified old Loadout copies. Other packages may provide similarly named commands.
 
 ## Install
+
+For example, copy `skills/engineering/issue-verify/` into your agent's skills directory. Then ask it to verify a bug report against the code or evidence you supply.
+
+For a plugin installation, choose your host below.
 
 Claude Code:
 
@@ -56,22 +68,22 @@ In Codex, invoke a copied skill as `$write`, `$relay`, or `$checkpoint load OPS-
 
 | Skill | Access and tools |
 |---|---|
-| `checkpoint`, `checkpoint-list` | Private local storage. Save and load need Python 3.9+ and access to the sources being checked. Git checks need Git. Listing can run alone. |
-| `issue-verify`, `improvement-loop`, `roundtable` | Supplied material or workspace access. Implementation needs the project's own tools. Roundtable needs scratch files. All three can run with one agent. |
-| `write` | Python 3.9+ standard library. Optional voice profiles live in `~/.config/ghostwriter/` or `$GHOSTWRITER_HOME`. |
-| `clip` | macOS, Python 3, `osascript`, `textutil` and clipboard permission. |
-| `exec-recap` | Git for history. Use an available provider client or supplied release records. |
-| `docs-prune`, `slop-radar` | Source access or supplied evidence. Graphify operations need Graphify. Live UI checks need browser access. |
-| `readme-banner` | uv, Python 3.10+, fonttools, a licensed font and rsvg-convert. First use may download dependencies. |
+| `checkpoint`, `checkpoint-list` | Private local storage. Save and load require Python 3.9+ and fresh access to applicable sources. Only Git operations require Git. Listing needs directory read access alone. |
+| `issue-verify`, `improvement-loop`, `roundtable` | Work from supplied evidence or the workspace. Use the project's own tools to implement and test. All three can run with one agent. |
+| `write` | Python 3.9+ and private scratch files for verification and profile setup. Manual drafts can run without them and must be labeled. Optional profiles live in `~/.config/ghostwriter/` or `$GHOSTWRITER_HOME`. |
+| `clip` | A rich clipboard on the intended device. A rendered draft or HTML file works when clipboard access is unavailable. The bundled converter uses Python 3. |
+| `exec-recap` | Release records, a change log or repository history. |
+| `docs-prune`, `slop-radar` | Source access or supplied evidence. Index verification needs the project's indexer. Live interaction checks need a browser. |
+| `readme-banner` | Licensed outlines or a tool to create them, plus an SVG viewer. The optional helper uses Python 3.10+ and fontTools. |
 | `relay`, `break-it-down`, `simplify` | The conversation or supplied material. |
 
 ## Communication
 
-- **write**: drafts Slack messages, emails, PR titles and bodies, review comments, commits, release notes, postmortems, tickets, articles, docs and site copy in your own voice. Keeps facts, code, identifiers and URLs byte-exact. Ask it to "set up my voice" for optional questionnaire onboarding; it proposes a private persona for your approval. No personal persona is bundled. Never sends.
+- **write**: drafts chat messages, emails, PR titles and bodies, review comments, commits, release notes, postmortems, tickets, articles, docs and site copy in your own voice. Keeps facts, code, identifiers and URLs byte-exact. Ask it to "set up my voice" for optional questionnaire onboarding; it proposes a private persona for your approval. No personal persona is bundled. Never sends.
 - **relay**: writes a message for someone who was not in the conversation, so you can forward it as a handoff.
 - **break-it-down**: rewrites the last reply as a direct explanation. Blunt point, numbered facts, the mix-up named, one rule. No metaphors.
 - **simplify**: explains the last reply with one everyday analogy and numbered roles.
-- **clip**: puts formatted text on the clipboard so bold, bullets and links survive a paste into Slack or Jira. macOS only.
+- **clip**: copies rich text through an available clipboard or prepares a formatted draft for manual copying.
 - **exec-recap**: turns a version range, a date range ("last two days") or a commit range into a one-screen, plain-language recap for executives who have never seen the project. Every line traces back to a release note, PR or commit.
 
 ## Sessions
@@ -82,7 +94,7 @@ One ticket has one active file, such as `~/.local/share/loadout/checkpoints/acme
 - **checkpoint load OPS-17** requires fresh evidence. A local backlog works offline. For a PR the agent must check the latest head, actual target and its current tip, review state and linked tickets. If a required source changed or cannot be checked, reconcile before resuming.
 - **checkpoint-list** shows current keys grouped by scope, without opening old versions.
 
-Keep team status in the PR description and the relevant work record. The [checkpoint helper](skills/productivity/checkpoint/references/sources.md) compares provider observations supplied by your agent. It never publishes status or restarts automated work. Sealed checkpoints remain with the controller that owns them.
+Keep team status in the PR description and the relevant work record. The [checkpoint helper](skills/productivity/checkpoint/references/sources.md) compares fresh observations supplied by your agent. When a provider lacks a complete revision identifier, agents can supply the same named fields and the helper calculates a digest. It never publishes status or restarts automated work. Sealed checkpoints remain with the controller that owns them.
 
 ## Engineering
 
@@ -99,4 +111,4 @@ MIT. `write` includes third-party material under MIT; see its [third-party notic
 
 ## Release checks
 
-Run `python3 tools/check-package.py <previous-release-commit>` before publishing. It checks the skill inventory and banner count and rejects a reused version. Run `python3 tools/test-checkpoint-contracts.py` and `python3 -m unittest discover -s skills/communication/write/tests`. On macOS also run `python3 -m unittest discover -s skills/communication/clip/tests`.
+Run `python3 tools/check-package.py <previous-release-commit>` before publishing. It checks skill names, bundled resources and the banner count and rejects a reused version. Run `python3 tools/test-checkpoint-contracts.py` and `python3 -m unittest discover -s skills/communication/write/tests`. Run `python3 -m unittest discover -s skills/communication/clip/tests` on any platform. The native text conversion test skips when `textutil` is unavailable.

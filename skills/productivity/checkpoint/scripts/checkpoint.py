@@ -101,12 +101,20 @@ def observe(sources):
         if name not in sources:
             continue
         item = sources[name]
+        require(isinstance(item, dict), f"expected a {name} record")
+        # Hosts without a complete revision token can supply the same named fields.
+        # Only their digest belongs in the private checkpoint.
+        revision = item.get("revision")
+        if isinstance(revision, dict):
+            require(revision, f"empty {name} revision")
+            encoded = json.dumps(revision, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            item = dict(item, revision="sha256:" + digest(encoded.encode()))
         fields = {"id", "state", "revision"}
         if name == "pr":
             fields.update(("head", "base", "base_head"))
-            if isinstance(item, dict) and "ref" in item:
+            if "ref" in item:
                 fields.update(("remote", "ref"))
-        require(isinstance(item, dict) and fields == item.keys()
+        require(fields == item.keys()
                 and all(isinstance(v, str) and v.strip() for v in item.values()),
                 f"provide fresh {name} fields: {', '.join(sorted(fields))}")
         if name == "pr":

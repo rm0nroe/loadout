@@ -1,9 +1,11 @@
 ---
 name: relay
-description: Write a message addressed to a specific person or team who was NOT part of this conversation, which the user will hand off, paste, forward, or read aloud to them. Use this whenever the user says "draft a message to...", "write this up for my teammate", "write it addressed to them", "I'll relay this", "I'll pass this along", "send this to the author", "write feedback for whoever built this", "put this in a message for the team", or asks for a note, brief, handoff, or write-up that someone else will read. Also use it proactively when the user has just received findings, a review, a decision, a status, or a diagnosis and the obvious next step is telling someone else about it. The distinguishing signal is a named third-party reader plus an intermediary carrying the message, not that the content is technical.
+description: Draft a self-contained handoff, request, decision or feedback message for the user to forward to a reader outside this conversation.
 ---
 
 # Relay a Message
+
+Use the conversation or supplied material. Return a draft only. Match the destination’s format and the user’s stated style. No mailbox, messaging service or voice profile is needed.
 
 ## The core constraint
 
@@ -20,7 +22,7 @@ Answer these from the conversation. If one is genuinely unresolvable and would c
 1. **Who is the reader and what do they own?** A plan's author, a team, a manager, a vendor. Their ownership determines what counts as news, what counts as insulting, and what they can actually act on.
 2. **What is the ask?** Exactly what should they do after reading. Just as important, what should they *not* do. Unstated non-asks are the most common way a relay message causes damage: the reader helpfully starts work nobody wanted yet.
 3. **What is already decided versus still open?** Readers relitigate anything you leave ambiguous. Mark settled things as settled so their energy goes to the open parts.
-4. **Where does the full detail live?** A file path, a doc, a PR, a ticket. The message is the summary and the ask; the artifact is the reference. If no artifact exists and the detail is substantial, write one first and point to it.
+4. **Where does the full detail live?** A file path, a doc, a PR, a ticket. The message is the summary and the ask; the artifact is the reference. Only link material the recipient can access. Include essential details inline if no suitable artifact exists.
 
 ## Structure
 
@@ -54,7 +56,7 @@ This spine holds for almost every relay message. Sections in the middle flex by 
 
 **Write for the reader's reaction, not just their comprehension.** A message that is technically complete but reads as an attack gets argued with rather than acted on. Lead with what is right, be specific about what is wrong, attribute problems to the artifact rather than the person, and never speculate about why they made a mistake.
 
-**Match the user's voice and rules.** Check for style constraints in effect (a CLAUDE.md, a persona file, a house style) before drafting. If the user has punctuation or formatting rules, they apply here in full, because this text goes out under their name.
+**Match the user's voice and rules.** Check for style constraints in effect (user instructions, project conventions or a supplied style guide) before drafting. If the user has punctuation or formatting rules, they apply here in full, because this text goes out under their name.
 
 **Length follows the ask.** A three-line relay is correct when the ask is small. Do not inflate a simple handoff into a report. Conversely, do not compress a genuinely complex handoff into a paragraph the reader cannot act on.
 

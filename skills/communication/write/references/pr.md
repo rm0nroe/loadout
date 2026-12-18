@@ -15,10 +15,9 @@ Any of the first three overrides the one-paragraph default and the no-Test-plan 
 
 ## Gather facts (read-only)
 
-- Diff against the real PR base with three dots: `git diff <base>...HEAD`. Don't assume `main`; stacked PRs have other bases. `gh pr view --json baseRefName,title,body,state` tells you the base of an existing PR.
-- `git log <base>..HEAD --format=%s%n%b` for the commits' stated reasons.
-- Templates: first match of `pull_request_template.md` (case-insensitive) in `.github/`, the repo root or `docs/`, or a `PULL_REQUEST_TEMPLATE/` directory in any of those. Pass the file to `finalize --template`.
-- Ticket ID from the branch, commits or prompt, uppercased (`mblode/abc-123-add-auth` gives `ABC-123`). Never guess one: a wrong ID links someone else's issue.
+- Use the review provider or supplied diff to verify the actual target branch and proposed changes. Stacked changes may target a feature branch. For Git, `git diff <base>...HEAD` and `git log <base>..HEAD` can establish changes and intent.
+- Prefer the selected project or provider template, including merge request templates. Use the repo's documented location or a supplied template. Ask if several fit and would change the output. Pass an available template file to `finalize --template`.
+- Preserve the verified ticket identifier and spelling from the tracker, branch, commits or prompt. Check project conventions before changing case.
 
 ## Output format
 
@@ -27,7 +26,7 @@ Line 1 is the title, then one blank line, then the body. No `Title:` prefix.
 ## Title
 
 - With a ticket ID: `ABC-123: Add auth flow`. Without: `Add auth flow`. No trailing period.
-- If the repo lints PR titles (a `semantic-pull-request` or commitlint workflow under `.github/workflows/`), use its shape: `feat: add auth flow (ABC-123)`.
+- If the repo lints PR titles (for example, through commitlint or a CI policy), use its shape: `feat: add auth flow (ABC-123)`.
 - The user's profile can set a different convention; follow it.
 - Partial work: keep the ID out of the title and write `Part of ABC-123` in the body.
 

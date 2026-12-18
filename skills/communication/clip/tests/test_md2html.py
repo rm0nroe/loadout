@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,6 +38,16 @@ class Md2HtmlTest(unittest.TestCase):
             render("- a\n  - b\n    - c\n- d\n"),
         )
 
+    def test_portable_html_from_file_without_clipboard(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / 'input file.md'
+            target = Path(d) / 'draft.html'
+            source.write_text("**café** & <b>literal</b>", encoding="utf-8")
+            subprocess.run([sys.executable, '-I', str(SCRIPT), str(source), str(target)],
+                           cwd=d, stdin=subprocess.DEVNULL, check=True)
+            self.assertIn('<b>café</b> &amp; &lt;b&gt;literal&lt;/b&gt;', target.read_text(encoding='utf-8'))
+
+    @unittest.skipUnless(shutil.which('textutil'), 'macOS textutil unavailable')
     def test_non_ascii_survives_textutil(self):
         # textutil reads undeclared HTML as Latin-1, so "café" pasted as "cafÃ©"
         with tempfile.TemporaryDirectory() as d:

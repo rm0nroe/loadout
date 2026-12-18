@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Tiny GFM subset -> HTML: headings, bold, inline code, nested bullets, paragraphs.
 No pandoc dependency; this covers exactly the subset SKILL.md allows."""
+import argparse
 import html
 import re
 import sys
+from pathlib import Path
 
 
 def inline(s):
@@ -35,8 +37,13 @@ def close_to(n):
         depth -= 1
 
 
-fence = None  # lines inside a ``` block
-for line in sys.stdin.read().splitlines():
+parser = argparse.ArgumentParser(description="Render Markdown as UTF-8 HTML. Omit paths for stdin/stdout.")
+parser.add_argument("source", nargs="?", type=Path)
+parser.add_argument("target", nargs="?", type=Path)
+args = parser.parse_args()
+markdown = args.source.read_text(encoding="utf-8") if args.source else sys.stdin.buffer.read().decode("utf-8")
+fence = None
+for line in markdown.splitlines():
     if line.startswith("```"):
         if fence is None:
             close_to(0)
@@ -72,4 +79,9 @@ for line in sys.stdin.read().splitlines():
 close_to(0)
 if fence is not None:  # unclosed fence: keep its content rather than drop it
     out.append("<pre><code>" + html.escape("\n".join(fence), quote=False) + "</code></pre>")
-print("<html><head><meta charset=\"utf-8\"></head><body>" + "\n".join(out) + "</body></html>")
+document = '<html><head><meta charset="utf-8"></head><body>' + "\n".join(out) + "</body></html>\n"
+if args.target:
+    with args.target.open("x", encoding="utf-8") as target:
+        target.write(document)
+else:
+    sys.stdout.buffer.write(document.encode("utf-8"))

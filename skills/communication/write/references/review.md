@@ -12,7 +12,7 @@ Record each finding as place, problem, fix. No findings: the draft goes to `fina
 
 ## Complex or consequential drafts: independent review
 
-Use an independent reviewer when the message carries bad news, a decline, a commitment, money, security, or an external or upward reader; when the PR or commit touches migrations, billing, auth, permissions or irreversible writes; when an email goes to an external or upward reader; for any postmortem, and any article, doc or release note that will be published; or when the source is long enough that a claim could slip.
+Use a separate review pass when the message carries bad news, a decline, a commitment, money, security, or an external or upward reader; when the PR or commit touches migrations, billing, auth, permissions or irreversible writes; when an email goes to an external or upward reader; for any postmortem, and any article, doc or release note that will be published; or when the source is long enough that a claim could slip.
 
 Give the reviewer only:
 
@@ -22,7 +22,7 @@ Give the reviewer only:
 - voice examples (approved profile excerpts or the fallback),
 - the candidate draft.
 
-Never pass your reasoning, earlier candidates or your opinion of the draft. In Claude Code, spawn a fresh subagent with that packet. Where no subagent is available, start a fresh pass that reads only those files, and say in the delivery line that review was same-session.
+Review only this packet in a fresh pass. Use a separate reviewer only if available and authorized to receive the material. Exclude earlier drafts and your opinion of them. Report whether review was independent or same-session.
 
 Ask for findings only, each tagged meaning, clarity or voice, with place, problem and fix. An empty list means the draft is clean.
 

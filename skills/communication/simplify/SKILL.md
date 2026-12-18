@@ -1,39 +1,17 @@
 ---
 name: simplify
-description: >
-  Rewrites the last assistant reply into a short everyday analog (one
-  metaphor, numbered roles, mix-up named, one-sentence rule). Use when the
-  user types /simplify with no extra text, or says something is
-  unclear, too technical, jargon, "I don't get it", "make it simpler",
-  "like last time", "non-technical", "tldr but human", or ELI5. Bare
-  /simplify means: explain that previous message; do not ask them
-  to paste or restate the confusing part.
+description: Explain the last reply or supplied text with one everyday analogy and numbered roles. Use for a nontechnical explanation, a request to simplify or an ELI5 question.
 ---
 
 # Everyday Analogy Explanation
 
 Turn one confusing technical idea into the same shape that worked: a one-line metaphor, a few everyday roles, the mix-up named in those terms, one rule.
 
-This skill wins over any terse-output mode for the explanation itself. Chat around it can stay terse.
+## Choose the source
 
-## Invocation (this is the product)
+Use explicitly supplied material first. Otherwise a bare request refers to the last assistant reply. If that reply was already an explanation, follow the pointer back to the original material. A number or short phrase selects a part of that material. If there is no source, say so in one line and stop.
 
-In follow-up suggestions, use the form the user typed, including any plugin prefix (`/loadout:simplify 2`).
-
-**`/simplify` with nothing after it is the full request.** It already means: “I don’t get the last thing you said. Make it clear for someone non-technical.”
-
-Do **not** ask them to name the confusing part, paste the prior message, or type “item 1.” That text is already in this chat.
-
-Source, in order:
-
-1. The immediately previous **assistant** message (the thing that confused them).
-   If that message is itself a `/break-it-down` or `/simplify` reply, use the message it explained instead: `/simplify 2` after one of those means item 2 of the original list.
-2. If they added a few words after the slash (`/simplify 2` or `/simplify the cashier part`), use that only as a pointer into that message.
-3. If the previous assistant message was a numbered list and they gave no pointer, explain **item 1** only.
-
-If there is no prior assistant message in this chat, say so in one line and stop.
-
-One idea per reply. If the last message had several numbered items and they did not pick one, do item 1, then one line: “Say `/simplify 2` for the next.”
+Explain one idea at a time. For a numbered list without a pointer, explain the first item and offer the next. Mirror the user's invocation, including any prefix (for example, `$simplify 2` or `/simplify 2`). For plain requests, suggest "Explain item 2."
 
 ## Shape (always)
 
@@ -48,7 +26,6 @@ One idea per reply. If the last message had several numbered items and they did 
 
 - The analogy changes the setting, never the facts. Preserve the source's facts, counts, conditions, and uncertainty. Keep each number or limit attached to the same quantity, condition, and starting point as in the source, and keep real numbers real: "the cook retries 3 times (4 attempts in total)", not "the cook tries a few times". Check the opening line and final rule too, not just the roles. Distinguish retries from total attempts; do not invent timing, guarantees, or implementation details.
 - A time limit bounds one specific span; restate that span, never a nearby one. "Stale for up to 30 seconds" bounds how long a cached entry can lag behind a change to the source after that change happens, not how old the entry is. The same goes for timeouts versus durations and retry delays versus total wait.
-- The two rules above are shared with `break-it-down`. Keep them in sync when either file changes.
 - Assume they are smart and busy, not new to life. Do not baby-talk. Do not lecture CS.
 - Do not introduce new jargon to explain old jargon. If a real name must appear, put it in parentheses after the everyday word.
 - Do not dump architecture, file paths, or HTTP tables unless they asked for the analog *and* the receipt. Default = analog only.
